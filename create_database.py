@@ -1,26 +1,8 @@
-from langchain_community.document_loaders import PyPDFLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
-from langchain_community.vectorstores import Chroma
-from dotenv import load_dotenv
-load_dotenv()
+"""Index a PDF ahead of time: python create_database.py path/to/file.pdf"""
+import sys
 
-data = PyPDFLoader("document loaders/adobe.pdf")
-docs=data.load()
+import rag
 
-splitter=RecursiveCharacterTextSplitter(
-    chunk_size=1000,
-    chunk_overlap=100
-)
-chunks=splitter.split_documents(docs)
-
-embedding_model = GoogleGenerativeAIEmbeddings(
-    model="models/gemini-embedding-001",
-    client_args={"http2": False}
-)
-
-vectorstore=Chroma.from_documents(
-    documents=chunks,
-    embedding=embedding_model,
-    persist_directory="chroma-db"
-)
+pdf_path = sys.argv[1] if len(sys.argv) > 1 else "document_loaders/adobe.pdf"
+rag.load_or_create_index(pdf_path, rag.get_embeddings())
+print(f"Index ready in {rag.index_dir(pdf_path)}")

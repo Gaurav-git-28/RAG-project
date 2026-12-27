@@ -1,4 +1,4 @@
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
@@ -21,7 +21,8 @@ embedding_model = GoogleGenerativeAIEmbeddings(
 vectorstore= Chroma.from_documents(
     documents=docs,
     embedding=embedding_model,
-    persist_directory="Chroma-db"
+    ids=["1","2","3"],  # fixed ids so rerunning does not add duplicates
+    persist_directory="chroma_dbs/basics_demo"
 )
 
 result=vectorstore.similarity_search("what is used for data analysis",k=2)
@@ -29,9 +30,9 @@ result=vectorstore.similarity_search("what is used for data analysis",k=2)
 for r in result:
     print(r.page_content)
 
-retriver=vectorstore.as_retriever()
+retriever=vectorstore.as_retriever()
 
-docs=retriver.invoke("Explain deep learning")
+docs=retriever.invoke("Explain deep learning")
 
 for d in docs:
     print(d.page_content)

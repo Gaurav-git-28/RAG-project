@@ -7,7 +7,7 @@ splitter=CharacterTextSplitter(
     chunk_size=10,
     chunk_overlap=1
 )
-data = TextLoader("document loaders/notes.txt", encoding="utf-8")
+data = TextLoader("document_loaders/notes.txt", encoding="utf-8")
 docs=data.load()
 
 chunks=splitter.split_documents(docs)

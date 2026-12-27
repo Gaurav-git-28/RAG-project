@@ -1,31 +1,18 @@
-# Google Gen AI & LangChain Integration
-
-google-genai
-
 langchain
-
+langchain-classic
+langchain-chroma
 langchain-community
-
 langchain-google-genai
-
 langchain-text-splitters
-
-
-
-# Vector Database (Local storage for embeddings)
-
 chromadb
-
-
-
-# Document Loaders (PDF, Word, Text)
-
 pypdf
-
-python-docx
-
-
-
-# Environment Variables & Utilities
-
 python-dotenv
+streamlit
+
+# used by the example scripts
+arxiv
+beautifulsoup4
+tiktoken
+
+# tests
+pytest

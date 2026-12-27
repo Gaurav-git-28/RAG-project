@@ -1,85 +1,48 @@
 import os
-from dotenv import load_dotenv
-from langchain_community.document_loaders import PyPDFLoader
-from langchain_community.vectorstores import Chroma
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+import sys
 
-load_dotenv()
+import rag
 
-DB_DIR = "chroma_db"
+DEFAULT_PDF = "document_loaders/adobe.pdf"
 
-embedding_model = GoogleGenerativeAIEmbeddings(
-    model="models/gemini-embedding-001",
-    client_args={"http2": False}
-)
 
-# 1. Create the database only if it doesn't already exist on disk
-if not os.path.exists(DB_DIR):
-    print("Loading and indexing PDF...")
-    data = PyPDFLoader("document loaders/adobe.pdf")
-    docs = data.load()
+def main():
+    pdf_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_PDF
+    if not os.path.isfile(pdf_path):
+        sys.exit(f"File not found: {pdf_path}")
+    if not rag.has_api_key():
+        sys.exit("GEMINI_API_KEY is not set. Copy .env.example to .env and add your key.")
 
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1000,
-        chunk_overlap=100
-    )
-    chunks = splitter.split_documents(docs)
+    print(f"Loading {pdf_path}...")
+    try:
+        store = rag.load_or_create_index(pdf_path, rag.get_embeddings())
+    except Exception as e:
+        sys.exit(f"Could not index the PDF: {e}")
+    llm = rag.get_llm()
+    history = []
 
-    vectorstore = Chroma.from_documents(
-        documents=chunks,
-        embedding=embedding_model,
-        persist_directory=DB_DIR
-    )
-else:
-    print("Loading existing Chroma database...")
-    vectorstore = Chroma(
-        persist_directory=DB_DIR,
-        embedding_function=embedding_model
-    )
+    print("\nRAG System Ready! Press 0 to exit.")
+    while True:
+        try:
+            query = input("\nYou: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            break
+        if query == "0":
+            break
+        if not query:
+            continue
 
-# 2. Create the MMR retriever AFTER vectorstore is ready
-retriever = vectorstore.as_retriever(
-    search_type="mmr",
-    search_kwargs={
-        "k": 4,
-        "fetch_k": 10,
-        "lambda_mult": 0.5
-    }
-)
+        try:
+            text, docs = rag.answer(store, llm, query, history)
+        except Exception as e:
+            print(f"\nError: {e}")
+            continue
 
-llm = ChatGoogleGenerativeAI(
-    model="gemini-3.5-flash-lite",
-    client_args={"http2": False}
-)
+        pages = sorted({rag.page_number(d) for d in docs})
+        print(f"\nAI: {text}")
+        print(f"(retrieved from pages: {', '.join(map(str, pages))})")
+        history += [{"role": "user", "content": query}, {"role": "assistant", "content": text}]
 
-# 3. Fix ChatPromptTemplate.from_messages and closing quotes
-prompt = ChatPromptTemplate.from_messages([
-    ("system", """You are a helpful AI assistant.
-Use only the provided context to answer the question.
-If the answer is not present in the context, say: "I could not find the answer in the document."
-"""),
-    ("human", """Context:
-{context}
 
-Question: {question}""")
-])
-
-print("\nRAG System Ready! Press 0 to exit.")
-
-while True:
-    query = input("\nYou: ")
-    if query.strip() == "0":
-        break
-
-    docs = retriever.invoke(query)
-    context = "\n\n".join([doc.page_content for doc in docs])
-
-    final_prompt = prompt.invoke({
-        "context": context,
-        "question": query
-    })
-
-    response = llm.invoke(final_prompt)
-    print(f"\nAI: {response.text}")
+if __name__ == "__main__":
+    main()

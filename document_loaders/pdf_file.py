@@ -1,6 +1,6 @@
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import TokenTextSplitter
-data = PyPDFLoader("document loaders/adobe.pdf")
+data = PyPDFLoader("document_loaders/adobe.pdf")
 
 
 docs= data.load()

@@ -1,6 +1,8 @@
-.env 
-chroma_dbs/ 
-chroma_db/ 
-chroma-db/ 
-Chroma-db/ 
-get-pip.py 
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+chroma_dbs/
+chroma_db/
+[Cc]hroma-db/
+get-pip.py
