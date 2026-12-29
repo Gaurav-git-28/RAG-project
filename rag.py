@@ -48,7 +48,7 @@ def get_llm():
 
 
 def index_dir(pdf_path, name=None):
-    """Folder for this PDF's index. The hash keeps two files with the same name apart."""
+    # hash of the file, so two PDFs with the same name don't share an index
     name = name or os.path.basename(pdf_path)
     with open(pdf_path, "rb") as f:
         digest = hashlib.sha256(f.read()).hexdigest()[:10]
@@ -71,7 +71,7 @@ def load_or_create_index(pdf_path, embeddings, name=None):
         persist_directory=index_dir(pdf_path, name),
         embedding_function=embeddings
     )
-    # Checking for stored chunks, not just the folder: a failed run leaves an empty one
+    # a failed run leaves an empty folder, so check for chunks
     if not store.get(limit=1)["ids"]:
         store.add_documents(split_pdf(pdf_path))
     return store
@@ -92,7 +92,6 @@ def page_number(doc):
 
 
 def answer(store, llm, question, history=()):
-    """Return (answer text, chunks used). history is a list of {"role", "content"} dicts."""
     if history:
         recent = "\n".join(f"{m['role']}: {m['content']}" for m in history[-6:])
         rewritten = llm.invoke(REWRITE_PROMPT.invoke({"history": recent, "question": question}))

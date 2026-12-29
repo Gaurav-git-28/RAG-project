@@ -14,7 +14,6 @@ docs = [
     Document(page_content="Support Vector Machines are supervised learning algorithms.")
 ]
 
-# 1. Use Gemini embeddings (already installed in your .venv)
 embeddings = GoogleGenerativeAIEmbeddings(
     model="models/gemini-embedding-001",
     client_args={"http2": False}
@@ -23,7 +22,6 @@ embeddings = GoogleGenerativeAIEmbeddings(
 vectorstore = Chroma.from_documents(docs, embeddings)
 retriever = vectorstore.as_retriever()
 
-# 2. Use Gemini LLM instead of ChatMistralAI
 llm = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite",
     client_args={"http2": False}

@@ -1,4 +1,4 @@
-"""Index a PDF ahead of time: python create_database.py path/to/file.pdf"""
+# usage: python create_database.py path/to/file.pdf
 import sys
 
 import rag

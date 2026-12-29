@@ -13,7 +13,7 @@ if not rag.has_api_key():
     st.stop()
 
 
-# Cached so the models don't reload on every click
+# streamlit reruns the file on every click, so cache these
 @st.cache_resource
 def get_models():
     return rag.get_embeddings(), rag.get_llm()
@@ -23,7 +23,7 @@ embedding_model, llm = get_models()
 
 
 def index_upload(uploaded_file):
-    # PyPDFLoader needs a real file path, so write the upload to disk first
+    # PyPDFLoader needs a file path
     with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
         tmp_file.write(uploaded_file.getvalue())
     try:
